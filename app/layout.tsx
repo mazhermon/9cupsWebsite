@@ -3,6 +3,7 @@ import { Bungee, DM_Sans } from 'next/font/google'
 import './globals.css'
 import { SITE_URL } from '@/lib/site-url'
 import StructuredData from '@/components/StructuredData/StructuredData'
+import Nav from '@/components/Nav/Nav'
 
 // Bungee: signage display, single weight, uppercase-leaning. Replaced
 // Caprasimo on 2026-10-01 — see docs/STATE.md.
@@ -25,12 +26,12 @@ export const metadata: Metadata = {
   // Title carries the words people actually search: the name, the role, the
   // place. "9cups" alone is ambiguous and competes with the tarot card.
   title: {
-    default: '9cups · UK Garage & House DJ, Wellington NZ',
+    default: '9cups · House & UKG DJ, Wellington NZ',
     // Inner pages set their own title; this keeps the brand on the end of it.
     template: '%s · 9cups',
   },
   description:
-    'DJ and beat maker 9cups, Wellington Aotearoa New Zealand. UK Garage, bassline, 140 and house. Play with the stems of Catching A Feeling, then listen on Bandcamp, SoundCloud, Spotify and Tidal.',
+    'DJ and producer 9cups, Newtown, Wellington, Aotearoa New Zealand. Classic, lo-fi and soulful house, UK garage, bassline and a bit of 140. Play with the stems of Catching A Feeling, then listen on Bandcamp, SoundCloud, Spotify and Tidal.',
   applicationName: '9cups',
   authors: [{ name: 'DJ 9cups' }],
   creator: 'DJ 9cups',
@@ -46,7 +47,7 @@ export const metadata: Metadata = {
     siteName: '9cups',
     locale: 'en_NZ',
     url: '/',
-    title: '9cups · UK Garage & House DJ, Wellington NZ',
+    title: '9cups · House & UKG DJ, Wellington NZ',
     description:
       'UK Garage, bassline, 140 and house from Wellington Aotearoa. Pull Catching A Feeling apart, one stem at a time.',
     images: [{
@@ -58,7 +59,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: '9cups · UK Garage & House DJ, Wellington NZ',
+    title: '9cups · House & UKG DJ, Wellington NZ',
     description:
       'UK Garage, bassline, 140 and house from Wellington Aotearoa. Pull Catching A Feeling apart, one stem at a time.',
     images: ['/og.png'],
@@ -90,6 +91,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en-NZ" className={`${display.variable} ${body.variable}`}>
       <body>
+        <Nav />
         {children}
         <StructuredData />
       </body>

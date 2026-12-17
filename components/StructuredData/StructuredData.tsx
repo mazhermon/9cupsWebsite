@@ -34,11 +34,18 @@ const graph = {
       image: `${SITE_URL}/og.png`,
       email: CONTACT_EMAIL,
       description:
-        'DJ and beat maker from Wellington, Aotearoa New Zealand, playing UK Garage, bassline, 140 and house.',
-      genre: ['UK Garage', 'Bassline', 'House', '140', 'Electronic'],
+        'The house and garage project of Newtown, Wellington producer and DJ Maz Hermon: classic, lo-fi and soulful house, UK garage, bassline and a bit of 140.',
+      genre: ['House', 'Soulful House', 'Lo-fi House', 'Deep House', 'UK Garage', 'Bassline', '140', 'Electronic'],
+      member: {
+        '@type': 'Person',
+        '@id': `${SITE_URL}/#maz-hermon`,
+        name: 'Maz Hermon',
+        birthPlace: { '@type': 'Place', name: 'Whangārei, Aotearoa New Zealand' },
+        homeLocation: { '@type': 'Place', name: 'Newtown, Wellington, Aotearoa New Zealand' },
+      },
       foundingLocation: {
         '@type': 'Place',
-        name: 'Wellington, Aotearoa New Zealand',
+        name: 'Newtown, Wellington, Aotearoa New Zealand',
         address: {
           '@type': 'PostalAddress',
           addressLocality: 'Wellington',
@@ -53,8 +60,22 @@ const graph = {
       name: RELEASE.title,
       byArtist: { '@id': ARTIST_ID },
       datePublished: String(RELEASE.year),
-      genre: ['UK Garage', 'Bassline', 'House'],
-      url: SITE_URL,
+      genre: ['House', 'UK Garage'],
+      url: `${SITE_URL}/stems`,
+    },
+    {
+      '@type': 'MusicRecording',
+      '@id': `${SITE_URL}/#your-love`,
+      name: 'Your Love',
+      byArtist: { '@id': ARTIST_ID },
+      datePublished: '2025',
+      recordLabel: { '@type': 'Organization', name: 'DRM NZ' },
+    },
+    {
+      '@type': 'MusicRecording',
+      '@id': `${SITE_URL}/#and-it-goes-like`,
+      name: 'And It Goes Like',
+      byArtist: { '@id': ARTIST_ID },
     },
     {
       '@type': 'WebSite',

@@ -1,17 +1,30 @@
 # 9cups · project state
 
 **Authoritative context-restoration doc.** Read this first in a fresh session.
-Last updated: 2026-10-07.
+Last updated: 2026-12-18.
 
 Supersedes `docs/progress/2026-05-07-state.md` (deleted; recoverable from git
 history and the `backup/2026-09-30-pre-cleanup` branch).
 
-## Status, 2026-10-07
+## Status, 2026-12-18
 
-**`main` is launch-ready and pushed.** 69 unit tests and 56 e2e tests pass,
-typecheck is clean and `npx next build` is clean. It is the design-complete
-single-surface site: home, mixer, and the dev-only `/review` and `/explore`,
-now with the favicon set and the SEO foundations on top.
+**`content-pages` is merged into `main` and live.** The site now has nav,
+`/about` (the artist's real bio, from `docs/epk/bio.md`), `/mixes` (first
+entry: Mix 4, ONI, Hanoi Community Radio), `/originals` (still empty),
+`/stems` (was `/mixer`, which 308-redirects) and the local-only `/todo`.
+
+The `docs/SEO.md` pre-merge checklist is done: sitemap lists the five public
+routes, every route has its own title, description and canonical, and the
+entity graph now names Maz Hermon, Newtown, and the earlier singles.
+
+Verified before pushing: typecheck clean, 85 unit tests, 122 e2e tests,
+`next build` clean.
+
+**Search status:** as of 2026-11-12 the site was not indexed anywhere.
+Crawlers are not blocked (checked Googlebot, Bingbot, GPTBot, ClaudeBot,
+PerplexityBot and OAI-SearchBot: all 200). The blocker is that Google has not
+been told the site exists. Search Console and Bing Webmaster Tools are on the
+artist's task list.
 
 **`npm run lint` fails with 3 errors**, all in `hooks/useTrackPlayer.ts`
 (two `react-hooks/set-state-in-effect`, one `prefer-const`). CI runs lint, so
@@ -46,31 +59,42 @@ version of that checklist is sitemap entries, per-page `title` /
 `description`, and `alternates.canonical` on every route (without it, every
 inner page canonicalises to the homepage).
 
-### Work in flight: the `content-pages` branch
+### Known broken
 
-`content-pages` holds a substantial chunk that is **not** on main:
+Two things are wrong and **both pre-date the merge — they are equally broken on
+`main`.** Neither was introduced by merging.
 
-- Site navigation (`components/Nav`), mounted in the root layout
-- `/mixes` and `/originals` — facade-loaded embedded players, both empty
-- `/about` — drafted copy, press links, bookings
-- `/mixer` renamed to `/stems`, with a permanent redirect
-- `/todo` — a local-only checklist backed by `TODO.md`
+0. **`components/Nav/Nav.tsx:36`** also fails `react-hooks/set-state-in-effect`
+   (arrived with `content-pages`). Same fix pattern as below.
 
-`main` was merged into it on 2026-10-02 and it is pushed, so it carries all of
-main's terrain work. It does **not** yet carry the favicon or SEO commits
-below; merge `main` into it again before the next session there.
+1. **`npm run lint` fails with 3 errors**, all in `hooks/useTrackPlayer.ts`:
+   two `react-hooks/set-state-in-effect` (lines 36 and 62) and one
+   `prefer-const` (line 128). CI runs `npm run lint`, so CI is red. The file is
+   byte-identical on the merge base, `main` and here, and `eslint.config.mjs`
+   is identical too, so this is not a branch difference. Earlier entries in
+   this doc called `main` "green"; that was true of typecheck, tests and build,
+   but not of lint.
 
-**Merging it back into `main` is the next significant move.** For search it is
-not a close call: `/about` is the only page on either branch with room for
-prose, and four indexable routes beat one. See `docs/SEO.md` for what that
-branch owes before it lands.
+2. **The mobile `.landing-scrim` gradient is dead code.** `app/globals.css`
+   defines `.landing-scrim` inside `@media (max-width: 720px)` (~line 1412) and
+   then again as a plain rule (~line 1444). Equal specificity, and the plain
+   rule comes later in the file, so it wins at every viewport and the media
+   query never applies. The terrain-presence commit tuned that mobile gradient;
+   the tuning has never had any effect. Confirmed in a browser at 390px: the
+   computed `background-image` is the desktop two-axis gradient. The visible
+   consequence is that the right-hand ends of the link rows, and their arrows,
+   sit over bright wireframe on a phone. Fixing it means moving the plain rule
+   above the media query, or raising the media query's specificity.
+
+   Note `.terrain--landing { height: 78vh }` from the same commit **does**
+   apply (measured 658px at 844px tall) — only the scrim rule is dead.
 
 ### What the project is waiting on (all from the artist)
 
 1. A mastered full-length mp3 at `public/audio/9cupsCatchingAFeelingWeb_mix.mp3`
    — the current file is a 28-second loop summed from the stems
-2. Embed URLs for `MIXES` and `ORIGINALS` in `lib/releases.ts` (on
-   `content-pages`); both lists are empty and ship an empty state
+2. Embed URLs for `MIXES` and `ORIGINALS` in `lib/releases.ts`; both lists are
+   empty and ship an empty state
 3. A press-pack share link for `PRESS_PACK_URL` in `lib/site-config.ts`
 4. A press/hero image and real biography copy for `/about`
 5. A decision on what `mov/9cupsVid.MOV` is for — untracked, unused
@@ -79,8 +103,8 @@ branch owes before it lands.
 
 | Branch | State |
 |---|---|
-| `main` | Current. Everything below is merged into it except `content-pages`. |
-| `content-pages` | **Active work.** Ahead 3, behind 5. One unpushed commit. |
+| `content-pages` | **Active work, and the furthest ahead.** Contains all of `main`. Pushed. |
+| `main` | Behind `content-pages`. Has not had this branch merged back yet. |
 | `backup/2026-09-30-pre-cleanup` | Snapshot before the 2026-09-30 cleanup. Keep. |
 | `design-tweeks-sept`, `new-design-video-bg` | Merged, pushed. Safe to delete. |
 | `cleanup-and-loader`, `hero-cta-responsive`, `terrain-presence`, `terrain-line-geometry` | Merged into main, never pushed. Safe to delete. |
@@ -91,8 +115,12 @@ A brand site for DJ 9cups. Two surfaces:
 
 | Route | What it is |
 |---|---|
-| `/` | Knockout video hero (the loop plays through giant "IX CUPS" type) above the landing: wordmark, play button, grouped links, mixer doorway, bookings. Both sections share ONE audio transport. Side by side instead of stacked above 1600x800. |
-| `/mixer` | The four-stem mixer. Editorial split: duotone'd portrait with the album cover blended over it on the left, wordmark + stem toggles + terrain + listen row on the right. |
+| `/` | Knockout video hero (the loop plays through giant "IX CUPS" type) above the landing: wordmark, play button, grouped links, stems doorway, bookings. Both sections share ONE audio transport. Side by side instead of stacked above 1600x800. |
+| `/stems` | The four-stem player (was `/mixer`; renamed because "Mixer" read too close to "Mixes". `/mixer` permanently redirects). Editorial split: duotone'd portrait with the album cover blended over it on the left, wordmark + stem toggles + terrain + listen row on the right. |
+| `/mixes` | DJ mixes. List of facade players driven by `MIXES` in `lib/releases.ts`. Empty until entries are added. |
+| `/originals` | Original tracks, same component and shape, driven by `ORIGINALS`. |
+| `/about` | Text-heavy. Hero image, drafted copy, press links, bookings mailto, optional press-pack download. |
+| `/todo` | **Local only.** Checklist backed by `TODO.md`. 404s unless `NINECUPS_PRIVATE=1`, which lives in gitignored `.env.local` and so never reaches the deployed build. |
 | `/review` | Dev-only route index. Carries the DevDock nav overlay. Not linked from the public site. |
 | `/explore/*` | Unfinished ASCII-visualiser experiments. Kept deliberately, not linked. |
 
@@ -104,7 +132,9 @@ Register is **brand**, declared in `PRODUCT.md`. Design canon lives in
 ```
 app/
   page.tsx              → <PlayerProvider>: <KnockoutHero cta={<HeroEnter/>}/> + <Landing variant="section"/>
-  mixer/page.tsx        → <EditorialHero videoName="haze" /> + back link
+  stems/page.tsx        → <EditorialHero videoName="haze" /> (was /mixer)
+  mixes/ originals/ about/  content pages; /mixer 308-redirects to /stems
+  todo/page.tsx         → local-only checklist, gated on NINECUPS_PRIVATE
   review/page.tsx       → route index + <DevDock />
   layout.tsx            → next/font: Bungee (display) + DM Sans (body)
   globals.css           → all CSS, token-led (~1400 lines)
@@ -123,13 +153,16 @@ components/
   HoverOverlay, InlineCover
   StructuredData/          JSON-LD entity graph (see docs/SEO.md)
   PreferredSource/         Google preferred-source opt-in link
+  Nav/Nav.tsx              site nav, mounted once in the root layout
+  ReleaseList/             /mixes and /originals, facade embeds
+  Player/EmbedPlayer.tsx   the facade itself: our markup, iframe on click
   DevDock/                 dev nav, mounted only on /review
   Explore/                 ASCII experiments
   Hero/HeroPage.tsx        NOT rendered anywhere; kept only because
                            Terrain imports the VisualiserProps type from it
 
 hooks/
-  useAudioEngine.ts     4-stem buffer mixer (mixer page)
+  useAudioEngine.ts     4-stem buffer mixer (/stems)
   useTrackPlayer.ts     single streaming track (landing page)
 
 lib/
@@ -137,6 +170,10 @@ lib/
   site-url.ts           SITE_URL / SITE_DOMAIN — the one source of the origin
   audio-reactive.ts     bandEnergy, lerpToward, useReducedMotion
   transient-detect.ts   TransientDetector
+  releases.ts           MIXES and ORIGINALS (both empty, awaiting URLs)
+  site-config.ts        NAV_LINKS, PRESS_PACK_URL
+  private-gate.ts       the NINECUPS_PRIVATE check
+  todo-file.ts          TODO.md read/write
 ```
 
 ## The two audio hooks, and why there are two
@@ -152,7 +189,7 @@ Not an oversight. They have opposing requirements:
 
 Merging them would compromise both. Leave them separate.
 
-Consequence: audio does **not** continue across `/` → `/mixer` navigation. Each
+Consequence: audio does **not** continue across `/` → `/stems` navigation. Each
 page owns its own context. Making it continuous needs a shared provider and was
 scoped out of the MVP.
 
@@ -180,6 +217,65 @@ Props worth knowing:
   A full-bleed host needs it wider or the plane's own edges show as diagonal
   seams. The landing passes `2.2`.
 - `activeKeys`, `segments`, `dpr`, `className` — escape hatches for perf/layout.
+
+## Private surfaces
+
+`/todo` renders `TODO.md` as tickable checkboxes and writes the file back. It
+exists only where `NINECUPS_PRIVATE=1` is set, which happens in `.env.local`
+— gitignored, so Vercel never sees it. Absence is the default, meaning
+forgetting to configure production is the *safe* outcome.
+
+Both the page and the server action check the flag. Gating only the page would
+leave the write reachable, since a server action is a POST endpoint.
+
+Verified by moving `.env.local` aside and rebuilding: `/todo` returns 404, the
+other routes are unaffected, and `TODO.md`'s checksum is unchanged after a
+POST. That check can't live in the e2e suite — Playwright's server loads
+`.env.local` like any local run — so the suite instead asserts `/todo` is
+never linked from a public page, and unit tests cover the gate and the file
+logic.
+
+`toggleTodo` takes the expected item text as well as the line number and
+refuses to write if they disagree, so hand-editing the file between render and
+submit can't tick the wrong box. Every other line is left byte-identical,
+which there is a test for: the file has to stay as usable in an editor as it
+is through the page.
+
+To enable locally: `echo 'NINECUPS_PRIVATE=1' >> .env.local`
+
+## Navigation
+
+`components/Nav/Nav.tsx`, mounted once in `app/layout.tsx`. Links come from
+`NAV_LINKS` in `lib/site-config.ts`.
+
+It has two jobs that pull against each other: stay legible over the home
+page's full-bleed video, and not dim that video. So it is transparent on `/`
+and fades in a scrim past 24px of scroll (`data-solid`); every other route
+carries the scrim from the start. Type over the transparent state carries its
+own text-shadow rather than relying on whichever video frame is behind it.
+
+Narrow screens collapse to a toggle. The panel animates on
+`grid-template-rows` rather than height, so it needs no measured pixel value,
+and it closes on route change, Escape, and outside click.
+
+The mixer's bespoke back link was removed when this landed — the nav does
+that job on every page now.
+
+## Embedded players
+
+`/mixes` and `/originals` share `ReleaseList` and differ only by data.
+
+**Players are facades.** Each card is our own markup — artwork, title, date,
+source — and the real third-party iframe is only mounted on click. A page of
+ten live embeds pulls in three platforms' JavaScript, sets their cookies and
+hands every visitor's IP to them before anyone has pressed anything. One
+iframe at a time, no third-party contact until it is asked for. There is an
+e2e test asserting exactly that: no soundcloud/bandcamp/mixcloud request fires
+on page load.
+
+`embedUrl` stores the `src` from the platform's own embed snippet verbatim, so
+adding a new platform needs no code — Mixcloud will work the moment an entry
+appears.
 
 ## The shared audio transport
 
@@ -337,9 +433,8 @@ Verified 2026-09-30; keep them true:
 
 ## Tests
 
-On main: `npm test` (Vitest, 69) and `npm run test:e2e` (Playwright, 56 across
-desktop and mobile projects). `content-pages` adds nav, content-page and
-todo-file suites, taking those to 85 and 122.
+`npm test` (Vitest, 85) and `npm run test:e2e` (Playwright, 122 across desktop
+and mobile projects).
 
 - Unit: `tests/unit/` — lib logic, `useTrackPlayer`, and the components with
   contracts worth pinning (`LinkGroups`, `PlayControl`, `Wordmark`).
