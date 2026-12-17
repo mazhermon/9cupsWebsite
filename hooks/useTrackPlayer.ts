@@ -53,19 +53,26 @@ export function useTrackPlayer(url: string): TrackPlayerReturn {
   const [error, setError] = useState<string | null>(null)
   const [analyser, setAnalyser] = useState<AnalyserNode | null>(null)
 
-  // Create the element on mount so buffering starts immediately, but do NOT
-  // create an AudioContext here — see the comment in ensureGraph below.
-  useEffect(() => {
-    // A new url means a brand-new, paused element. Without this the UI would
-    // keep the previous track's state — isPlaying could read true for audio
-    // that isn't playing, which is exactly what this hook promises not to do.
+  // A new url means a brand-new, paused element. Without this reset the UI
+  // would keep the previous track's state — isPlaying could read true for
+  // audio that isn't playing, which is exactly what this hook promises not to
+  // do. Done during render (React's "adjust state when a prop changes"
+  // pattern) rather than in the effect, so there is no extra render with
+  // stale state and no cascading setState inside an effect.
+  const [prevUrl, setPrevUrl] = useState(url)
+  if (url !== prevUrl) {
+    setPrevUrl(url)
     setReady(false)
     setBuffering(false)
     setIsPlaying(false)
     setHasStarted(false)
     setError(null)
     setAnalyser(null)
+  }
 
+  // Create the element on mount so buffering starts immediately, but do NOT
+  // create an AudioContext here — see the comment in ensureGraph below.
+  useEffect(() => {
     const el = new Audio()
     el.loop = true
     el.preload = 'auto'
@@ -123,14 +130,13 @@ export function useTrackPlayer(url: string): TrackPlayerReturn {
     // paint, and the `timeout` guarantees it starts even on a busy main thread.
     // BackgroundVideo still waits for window.load, so the ordering is
     // audio-then-video rather than the reverse.
-    let idleId: number | undefined
     const idle = window.requestIdleCallback
-    idleId = idle
+    const idleId: number = idle
       ? (idle(assignSrc, { timeout: 1200 }) as unknown as number)
       : window.setTimeout(assignSrc, 200)
 
     return () => {
-      if (idleId !== undefined) (window.cancelIdleCallback ?? window.clearTimeout)(idleId)
+      (window.cancelIdleCallback ?? window.clearTimeout)(idleId)
       el.removeEventListener('canplay', onCanPlay)
       el.removeEventListener('canplaythrough', onCanPlay)
       el.removeEventListener('loadeddata', onCanPlay)

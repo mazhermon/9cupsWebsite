@@ -32,8 +32,14 @@ export default function Nav() {
   }, [overHero])
 
   // Route change closes the menu. Without this, tapping a link on mobile
-  // navigates and leaves the panel sitting open over the new page.
-  useEffect(() => { setOpen(false) }, [pathname])
+  // navigates and leaves the panel sitting open over the new page. Adjusted
+  // during render rather than in an effect, so the stale open panel never
+  // paints on the new route.
+  const [prevPath, setPrevPath] = useState(pathname)
+  if (pathname !== prevPath) {
+    setPrevPath(pathname)
+    setOpen(false)
+  }
 
   useEffect(() => {
     if (!open) return

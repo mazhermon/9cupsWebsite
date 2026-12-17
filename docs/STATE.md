@@ -26,13 +26,6 @@ PerplexityBot and OAI-SearchBot: all 200). The blocker is that Google has not
 been told the site exists. Search Console and Bing Webmaster Tools are on the
 artist's task list.
 
-**`npm run lint` fails with 3 errors**, all in `hooks/useTrackPlayer.ts`
-(two `react-hooks/set-state-in-effect`, one `prefer-const`). CI runs lint, so
-**CI is red**. This pre-dates all recent work; the file is unchanged since
-well before. It does **not** block deploying: Vercel builds from the repo and
-`next build` passes. Fixing it means changing a hook's effect logic, so it
-wants its own pass with the audio tested, not a drive-by.
-
 ### Launch
 
 Target URL is **`9cups.mazhermon.com`**, a subdomain of an already-owned apex,
@@ -61,21 +54,12 @@ inner page canonicalises to the homepage).
 
 ### Known broken
 
-Two things are wrong and **both pre-date the merge — they are equally broken on
-`main`.** Neither was introduced by merging.
+One thing is known broken. **Lint and CI are green as of 2026-12-18**: the
+three `set-state-in-effect` / `prefer-const` errors in `useTrackPlayer` and
+`Nav` were fixed by resetting state during render when the url or route
+changes, instead of inside an effect.
 
-0. **`components/Nav/Nav.tsx:36`** also fails `react-hooks/set-state-in-effect`
-   (arrived with `content-pages`). Same fix pattern as below.
-
-1. **`npm run lint` fails with 3 errors**, all in `hooks/useTrackPlayer.ts`:
-   two `react-hooks/set-state-in-effect` (lines 36 and 62) and one
-   `prefer-const` (line 128). CI runs `npm run lint`, so CI is red. The file is
-   byte-identical on the merge base, `main` and here, and `eslint.config.mjs`
-   is identical too, so this is not a branch difference. Earlier entries in
-   this doc called `main` "green"; that was true of typecheck, tests and build,
-   but not of lint.
-
-2. **The mobile `.landing-scrim` gradient is dead code.** `app/globals.css`
+1. **The mobile `.landing-scrim` gradient is dead code.** `app/globals.css`
    defines `.landing-scrim` inside `@media (max-width: 720px)` (~line 1412) and
    then again as a plain rule (~line 1444). Equal specificity, and the plain
    rule comes later in the file, so it wins at every viewport and the media
